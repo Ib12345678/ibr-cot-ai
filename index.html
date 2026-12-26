@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b12">
+  <meta name="description" content="استوديو فيديو عربي لتحرير الفيديو وتصديره من المتصفح مع تخطيط مشاهد بالذكاء الاصطناعي.">
+  <link rel="icon" href="data:,">
+  <title>IBR COT AI — استوديو الفيديو</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090b12;--line:#29334a;--muted:#9ba8c0;--white:#f5f7ff;--v:#8b5cf6;--c:#32d5e8}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(850px 450px at 90% -10%,#30245b,transparent 60%),var(--bg);color:var(--white);font-family:system-ui,Tahoma,Arial,sans-serif}
+    button,input,textarea,select{font:inherit}
+    button{touch-action:manipulation}
+    .wrap{max-width:1100px;margin:auto;padding:16px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0 22px}
+    .brand{display:flex;gap:12px;align-items:center}.logo{background:linear-gradient(135deg,var(--v),var(--c));border-radius:14px;padding:12px;font-weight:900}
+    .brand h1{font-size:19px;margin:0}.brand small,.muted{color:var(--muted)}
+    .tag{border:1px solid #31564f;background:#123027;color:#9bf0cc;padding:8px 12px;border-radius:30px;font-size:12px}
+    .hero{padding:12px 0 24px}.hero small{color:#c2adff;font-weight:bold}.hero h2{font-size:clamp(26px,5vw,42px);margin:9px 0;line-height:1.3}.hero p{color:var(--muted);line-height:1.8;max-width:700px}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:15px}.card{background:linear-gradient(180deg,#171d2d,#101522);border:1px solid var(--line);border-radius:19px;padding:17px;margin-bottom:15px}
+    .card h3{font-size:16px;margin:0 0 15px}.n{display:inline-grid;place-items:center;background:#30264f;color:#d1c3ff;border-radius:8px;width:26px;height:26px;margin-left:7px}
+    .upload{display:block;text-align:center;padding:24px 12px;border:1.5px dashed #62578e;background:#1a1a30;border-radius:15px;cursor:pointer}
+    .upload:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+    .upload b{display:block;margin:8px}.upload small{color:var(--muted)}input[type=file]{display:none}
+    .preview{aspect-ratio:16/9;background:#05070c;border:1px solid #303950;border-radius:14px;margin-top:13px;position:relative;overflow:hidden;display:grid;place-items:center}
+    .preview video{width:100%;height:100%;object-fit:contain}.placeholder{text-align:center;color:#aab4c9}.placeholder b{display:block;margin:8px;color:#fff}
+    .over{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-end;padding:7%;pointer-events:none}
+    .over span{display:none;background:#080b12dd;border:1px solid #ffffff66;border-radius:11px;padding:9px 15px;font-weight:800;text-align:center;max-width:90%;overflow-wrap:anywhere}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{min-height:44px;border:1px solid var(--line);background:#222a3d;color:white;border-radius:11px;padding:10px 13px;font-weight:650;cursor:pointer}
+    .primary{background:linear-gradient(100deg,#7048dd,#4c70e7);border:0}.soft{background:#142d33;color:#a9f4ff}.btn:disabled{opacity:.4;cursor:not-allowed}
+    .field{margin:12px 0}.field label{display:block;font-size:13px;color:#d1d8e8;margin-bottom:7px}
+    .field input,.field textarea,.field select{width:100%;min-height:44px;padding:12px;border:1px solid #303951;border-radius:10px;background:#0b111c;color:white}
+    .field textarea{min-height:112px;resize:vertical;line-height:1.7}.hint{font-size:12px;color:var(--muted);line-height:1.7}
+    .status{margin-top:12px;padding:11px;background:#101e27;border:1px solid #28505c;border-radius:11px;color:#b7edf5;font-size:12px;line-height:1.7}
+    .status.error{background:#2b171b;border-color:#7f3640;color:#ffd3d8}.track{height:8px;background:#070a11;border:1px solid #303950;border-radius:20px;margin-top:15px;overflow:hidden}.track div{height:100%;width:0;background:linear-gradient(90deg,var(--v),var(--c));transition:width .15s}
+    .scene{display:flex;justify-content:space-between;gap:8px;padding:10px;margin-top:8px;border:1px solid var(--line);background:#0d1320;border-radius:10px;font-size:12px}
+    .scene em{font-style:normal;color:var(--muted);white-space:nowrap}.trim{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    footer{text-align:center;color:#78849b;font-size:11px;padding:18px}
+    @media(max-width:780px){.grid{grid-template-columns:1fr}.wrap{padding:13px max(13px,env(safe-area-inset-right)) 13px max(13px,env(safe-area-inset-left))}.card{padding:14px}}
+    @media(max-width:420px){header{align-items:flex-start;flex-direction:column}.tag{align-self:flex-start}.controls .btn{flex:1 1 auto}.scene{align-items:flex-start}.scene em{white-space:normal}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">IBR</div><div><h1>IBR COT AI</h1><small>SMART VIDEO STUDIO</small></div></div>
+    <div class="tag">● مساحة العمل جاهزة</div>
+  </header>
+  <section class="hero">
+    <small>استوديو مونتاج الفيديو</small><h2>حوّل فكرتك لفيديو شرح منظم</h2>
+    <p>ارفع الفيديو، جهّز العناوين والمشاهد، وصدّر نسخة معدّلة مباشرة من متصفحك. ملفات الفيديو تبقى على جهازك.</p>
+  </section>
+  <div class="grid">
+    <main class="card">
+      <h3><span class="n">1</span> ارفع الفيديو</h3>
+      <label class="upload" for="file" tabindex="0" role="button"><div style="font-size:32px">⬆️</div><b>اضغط لاختيار فيديو من جهازك</b><small>MP4 أو MOV أو WebM — تتم المعالجة على جهازك</small></label>
+      <input id="file" type="file" accept="video/*">
+      <div class="preview">
+        <div id="placeholder" class="placeholder">▶️<b>معاينة الفيديو هتظهر هنا</b><small>اختار فيديو للبدء</small></div>
+        <video id="video" controls playsinline preload="metadata" hidden></video>
+        <div class="over"><span id="overText"></span></div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="play" disabled>▶ تشغيل / إيقاف</button>
+        <button class="btn" id="restart" disabled>↺ من البداية</button>
+        <button class="btn soft" id="save">حفظ إعدادات المشروع</button>
+      </div>
+      <div class="track"><div id="bar"></div></div>
+      <p class="hint" id="clock">المدة: --:--</p>
+      <div class="field trim">
+        <div><label for="trimStart">بداية التصدير (ثانية)</label><input id="trimStart" type="number" min="0" step="0.1" value="0"></div>
+        <div><label for="trimEnd">نهاية التصدير (ثانية)</label><input id="trimEnd" type="number" min="0" step="0.1" placeholder="نهاية الفيديو"></div>
+      </div>
+      <div class="controls"><button class="btn primary" id="export" disabled>تصدير الفيديو المعدّل</button></div>
+      <p class="hint">يُنشئ ملف WebM فعليًا مع العنوان والنص الظاهرين. تُعرض جمل النص بالتتابع على طول المقطع. أبقِ الصفحة مفتوحة أثناء التصدير؛ الفيديو الكبير يحتاج وقتًا ومساحة كافيين.</p>
+      <div class="status" id="status" role="status" aria-live="polite">جاهز لاستقبال الفيديو. اختر ملفًا من جهازك للمعاينة.</div>
+    </main>
+    <aside class="card">
+      <h3><span class="n">2</span> جهّز شكل الفيديو</h3>
+      <div class="field"><label for="title">عنوان الفيديو</label><input id="title" placeholder="مثال: إزاي الذكاء الاصطناعي بيشتغل؟"></div>
+      <div class="field"><label for="pos">مكان العنوان</label><select id="pos"><option value="end">أسفل الفيديو</option><option value="center">منتصف الفيديو</option><option value="top">أعلى الفيديو</option></select></div>
+      <div class="field"><label for="transcript">النص أو الكلام اللي اتقال</label><textarea id="transcript" placeholder="اكتب كل جملة في سطر لوحدها..."></textarea></div>
+      <div class="field"><label for="style">ستايل العنوان</label><select id="style"><option value="normal">تقني نظيف</option><option value="bold">عريض وواضح</option><option value="neon">نيون</option></select></div>
+      <button class="btn primary" id="show" style="width:100%">عرض العنوان على الفيديو</button>
+      <p class="hint">يظهر العنوان فوق المعاينة ويُضمّن في الفيديو المُصدّر.</p>
+    </aside>
+  </div>
+  <section class="card">
+    <h3><span class="n">3</span> تقسيم النص إلى مشاهد بالذكاء الاصطناعي</h3>
+    <p class="hint">يتطلب هذا الخيار خادم API خاصًا بك مع مفتاح OpenAI محفوظ على الخادم ورمز وصول. لا يُرسل الفيديو إلى أي جهة.</p>
+    <div class="field"><label for="apiUrl">عنوان خادم الذكاء الاصطناعي (اختياري)</label><input id="apiUrl" type="url" inputmode="url" placeholder="https://your-api.example.com"></div>
+    <div class="field"><label for="apiToken">رمز الوصول للخادم</label><input id="apiToken" type="password" autocomplete="off" placeholder="أدخل الرمز الذي أعددته على الخادم"></div>
+    <div class="controls"><button class="btn primary" id="plan">إنشاء تقسيم المشاهد</button><button class="btn" id="saveApi">حفظ عنوان الخادم</button></div>
+    <div id="scenes" aria-live="polite"><div class="scene"><span>لسه مفيش مشاهد</span><em>اكتب النص الأول</em></div></div>
+  </section>
+  <footer>IBR COT AI © 2026 — تحرير وتصدير محلي عبر المتصفح</footer>
+</div>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const video = $('video');
+  let objectUrl = null;
+  let titleVisible = false;
+  let exportInProgress = false;
+
+  function msg(text, error = false) {
+    $('status').textContent = text;
+    $('status').classList.toggle('error', error);
+  }
+  function time(seconds) {
+    if (!Number.isFinite(seconds)) return '--:--';
+    return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+  }
+  function updateTitle() {
+    const text = $('title').value.trim();
+    const badge = $('overText');
+    titleVisible = Boolean(text);
+    badge.textContent = text;
+    badge.style.display = titleVisible ? 'block' : 'none';
+    badge.style.fontWeight = $('style').value === 'bold' ? '900' : '800';
+    badge.style.background = $('style').value === 'neon' ? '#071827ee' : '#080b12dd';
+    badge.style.color = $('style').value === 'neon' ? '#a9f7ff' : 'white';
+    badge.style.borderColor = $('style').value === 'neon' ? '#32d5e8' : '#ffffff66';
+    badge.parentElement.style.alignItems = $('pos').value === 'top' ? 'flex-start' : $('pos').value === 'center' ? 'center' : 'flex-end';
+  }
+
+  $('file').addEventListener('change', () => {
+    const file = $('file').files[0];
+    if (!file) return;
+    if (!file.type.startsWith('video/')) {
+      msg('الملف المحدد ليس فيديو مدعومًا.', true);
+      $('file').value = '';
+      return;
+    }
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = URL.createObjectURL(file);
+    video.src = objectUrl;
+    video.hidden = false;
+    $('placeholder').hidden = true;
+    $('play').disabled = $('restart').disabled = $('export').disabled = false;
+    $('trimEnd').value = '';
+    msg(`تم اختيار ${file.name}. تتم المعاينة والمعالجة محليًا على جهازك.`);
+  });
+  document.querySelector('.upload').addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      $('file').click();
+    }
+  });
+
+  video.addEventListener('loadedmetadata', () => {
+    $('trimEnd').placeholder = Number.isFinite(video.duration) ? video.duration.toFixed(1) : 'نهاية الفيديو';
+    $('clock').textContent = `المدة: ${time(video.duration)}`;
+  });
+  $('play').addEventListener('click', async () => {
+    try {
+      if (video.paused) await video.play();
+      else video.pause();
+    } catch (error) {
+      msg(`تعذّر تشغيل الفيديو: ${error.message}`, true);
+    }
+  });
+  $('restart').addEventListener('click', async () => {
+    try {
+      video.currentTime = 0;
+      await video.play();
+    } catch (error) {
+      msg(`تعذّر إعادة تشغيل الفيديو: ${error.message}`, true);
+    }
+  });
+  video.addEventListener('timeupdate', () => {
+    const progress = video.duration ? video.currentTime / video.duration * 100 : 0;
+    $('bar').style.width = `${progress}%`;
+    $('clock').textContent = `الوقت: ${time(video.currentTime)} / ${time(video.duration)}`;
+  });
+  $('show').addEventListener('click', () => {
+    const text = $('title').value.trim();
+    if (!text) {
+      msg('اكتب عنوانًا أولًا.', true);
+      $('title').focus();
+      return;
+    }
+    updateTitle();
+    msg('العنوان ظاهر في المعاينة وسيُضمّن في التصدير.');
+  });
+  $('title').addEventListener('input', updateTitle);
+  $('pos').addEventListener('change', updateTitle);
+  $('style').addEventListener('change', updateTitle);
+
+  function drawWrappedText(context, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(/\s+/);
+    let line = '';
+    const lines = [];
+    for (const word of words) {
+      const next = line ? `${line} ${word}` : word;
+      if (context.measureText(next).width > maxWidth && line) {
+        lines.push(line);
+        line = word;
+      } else line = next;
+    }
+    if (line) lines.push(line);
+    lines.slice(0, 4).forEach((item, index) => context.fillText(item, x, y + index * lineHeight));
+  }
+
+  $('export').addEventListener('click', async () => {
+    if (exportInProgress) return;
+    if (!video.src || !Number.isFinite(video.duration)) {
+      msg('اختر فيديو وانتظر حتى تكتمل قراءته قبل التصدير.', true);
+      return;
+    }
+    if (!HTMLCanvasElement.prototype.captureStream || !window.MediaRecorder) {
+      msg('التصدير غير مدعوم في هذا المتصفح. استخدم Google Chrome حديثًا على Android أو الكمبيوتر.', true);
+      return;
+    }
+    const start = Math.max(0, Number($('trimStart').value) || 0);
+    const endValue = $('trimEnd').value.trim();
+    const end = endValue ? Number(endValue) : video.duration;
+    if (!Number.isFinite(end) || start >= end || end > video.duration) {
+      msg('تحقق من وقت البداية والنهاية؛ يجب أن تكون النهاية بعد البداية وضمن مدة الفيديو.', true);
+      return;
+    }
+    const mimeType = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+      .find(type => MediaRecorder.isTypeSupported(type));
+    if (!mimeType) {
+      msg('لا يدعم هذا المتصفح ترميز WebM المطلوب للتصدير.', true);
+      return;
+    }
+    exportInProgress = true;
+    let activeTracks = [];
+    $('export').disabled = true;
+    let recorder;
+    let animationFrame;
+    try {
+      const canvas = document.createElement('canvas');
+      const scale = Math.min(1, 1280 / video.videoWidth);
+      canvas.width = Math.max(2, Math.floor(video.videoWidth * scale / 2) * 2);
+      canvas.height = Math.max(2, Math.floor(video.videoHeight * scale / 2) * 2);
+      const context = canvas.getContext('2d');
+      const stream = canvas.captureStream(30);
+      const capture = video.captureStream ? video.captureStream() : video.mozCaptureStream?.();
+      if (!capture) throw new Error('مصدر صوت الفيديو غير متاح في هذا المتصفح.');
+      capture.getAudioTracks().forEach(track => stream.addTrack(track));
+      activeTracks = [...new Set([...capture.getTracks(), ...stream.getTracks()])];
+      const chunks = [];
+      recorder = new MediaRecorder(stream, { mimeType });
+      const finished = new Promise((resolve, reject) => {
+        recorder.addEventListener('dataavailable', event => {
+          if (event.data.size) chunks.push(event.data);
+        });
+        recorder.addEventListener('error', event => reject(event.error || new Error('فشل تسجيل الفيديو.')));
+        recorder.addEventListener('stop', resolve, { once: true });
+      });
+      const draw = () => {
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        if (titleVisible) {
+          const text = $('title').value.trim();
+          const padding = Math.max(18, canvas.width * 0.035);
+          const fontSize = Math.max(18, Math.floor(canvas.width / 22));
+          context.font = `${$('style').value === 'bold' ? '900' : '700'} ${fontSize}px system-ui, sans-serif`;
+          context.textAlign = 'center';
+          context.textBaseline = 'middle';
+          const y = $('pos').value === 'top' ? padding + fontSize : $('pos').value === 'center' ? canvas.height / 2 : canvas.height - padding - fontSize;
+          context.fillStyle = $('style').value === 'neon' ? '#071827dd' : '#080b12dd';
+          context.strokeStyle = $('style').value === 'neon' ? '#32d5e8' : '#ffffff77';
+          context.lineWidth = 2;
+          context.beginPath();
+          context.roundRect(padding, y - fontSize, canvas.width - padding * 2, fontSize * 2, 12);
+          context.fill();
+          context.stroke();
+          context.fillStyle = $('style').value === 'neon' ? '#a9f7ff' : '#ffffff';
+          drawWrappedText(context, text, canvas.width / 2, y, canvas.width - padding * 3, fontSize * 1.2);
+        }
+        const transcriptLines = $('transcript').value.split(/[\n.!؟?]+/).map(line => line.trim()).filter(Boolean);
+        const duration = end - start;
+        const activeLine = Math.min(transcriptLines.length - 1, Math.floor((video.currentTime - start) / duration * transcriptLines.length));
+        if (transcriptLines.length && video.currentTime >= start && video.currentTime <= end) {
+          const caption = transcriptLines[activeLine];
+          const size = Math.max(16, Math.floor(canvas.width / 30));
+          context.font = `600 ${size}px system-ui, sans-serif`;
+          context.textAlign = 'center';
+          context.textBaseline = 'bottom';
+          context.fillStyle = '#000b';
+          context.fillRect(canvas.width * 0.05, canvas.height - size * 3, canvas.width * 0.9, size * 2.5);
+          context.fillStyle = '#fff';
+          drawWrappedText(context, caption, canvas.width / 2, canvas.height - size * 1.2, canvas.width * 0.82, size * 1.2);
+        }
+        $('bar').style.width = `${Math.min(100, Math.max(0, (video.currentTime - start) / duration * 100))}%`;
+        if (recorder.state === 'recording' && video.currentTime < end) animationFrame = requestAnimationFrame(draw);
+        else if (recorder.state === 'recording') recorder.stop();
+      };
+      video.pause();
+      video.currentTime = start;
+      await new Promise((resolve, reject) => {
+        if (Math.abs(video.currentTime - start) < 0.05) resolve();
+        else {
+          video.addEventListener('seeked', resolve, { once: true });
+          video.addEventListener('error', () => reject(new Error('تعذّر الانتقال إلى موضع التصدير.')), { once: true });
+        }
+      });
+      recorder.start(1000);
+      animationFrame = requestAnimationFrame(draw);
+      await video.play();
+      msg('جارٍ تصدير الفيديو على جهازك. أبقِ هذه الصفحة مفتوحة.');
+      await finished;
+      cancelAnimationFrame(animationFrame);
+      capture.getTracks().forEach(track => track.stop());
+      stream.getTracks().forEach(track => track.stop());
+      if (!chunks.length) throw new Error('لم ينتج ملف فيديو؛ حاول مجددًا أو استخدم ملفًا أصغر.');
+      const output = URL.createObjectURL(new Blob(chunks, { type: mimeType }));
+      const link = document.createElement('a');
+      link.href = output;
+      link.download = 'ibr-cot-edited.webm';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(output), 60_000);
+      video.pause();
+      msg('اكتمل تصدير الفيديو المعدّل وتنزيله بنجاح.');
+    } catch (error) {
+      if (recorder?.state === 'recording') recorder.stop();
+      if (animationFrame) cancelAnimationFrame(animationFrame);
+      video.pause();
+      msg(`فشل تصدير الفيديو: ${error.message}`, true);
+    } finally {
+      activeTracks.forEach(track => track.stop());
+      exportInProgress = false;
+      $('export').disabled = false;
+    }
+  });
+
+  $('save').addEventListener('click', () => {
+    const data = {
+      project: 'IBR COT AI',
+      title: $('title').value,
+      position: $('pos').value,
+      transcript: $('transcript').value,
+      style: $('style').value,
+      trimStart: $('trimStart').value,
+      trimEnd: $('trimEnd').value,
+      videoName: $('file').files[0]?.name || ''
+    };
+    const output = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = output;
+    link.download = 'ibr-cot-project.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(output), 1000);
+    msg('تم تنزيل إعدادات المشروع. اختر الفيديو الأصلي مجددًا لبدء العمل عليه.');
+  });
+
+  $('saveApi').addEventListener('click', () => {
+    const value = $('apiUrl').value.trim().replace(/\/+$/, '');
+    if (value && !/^https?:\/\//i.test(value)) {
+      msg('أدخل عنوان URL كاملًا يبدأ بـ https://.', true);
+      return;
+    }
+    localStorage.setItem('ibrCotAiApiUrl', value);
+    msg(value ? 'تم حفظ عنوان خادم الذكاء الاصطناعي على هذا الجهاز.' : 'تم مسح عنوان خادم الذكاء الاصطناعي المحفوظ.');
+  });
+  $('apiUrl').value = localStorage.getItem('ibrCotAiApiUrl') || '';
+  $('plan').addEventListener('click', async () => {
+    const transcript = $('transcript').value.trim();
+    if (!transcript) {
+      msg('أدخل النص أولًا ليتمكن الذكاء الاصطناعي من تقسيمه.', true);
+      $('transcript').focus();
+      return;
+    }
+    const baseUrl = $('apiUrl').value.trim().replace(/\/+$/, '');
+    if (!baseUrl) {
+      msg('خدمة الذكاء الاصطناعي غير مُعدّة. انشر الخادم وأدخل عنوانه أعلاه؛ لن يتم عرض تقسيم وهمي.', true);
+      $('apiUrl').focus();
+      return;
+    }
+    $('plan').disabled = true;
+    msg('جارٍ طلب تقسيم حقيقي من خدمة الذكاء الاصطناعي...');
+    try {
+      const token = $('apiToken').value;
+      if (!token) throw new Error('أدخل رمز الوصول الذي أعددته على خادمك.');
+      const response = await fetch(`${baseUrl}/api/scenes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ transcript })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
+      if (!Array.isArray(result.scenes) || !result.scenes.length) throw new Error('لم تُرجع الخدمة أي مشاهد.');
+      const box = $('scenes');
+      box.replaceChildren();
+      result.scenes.forEach((scene, index) => {
+        const row = document.createElement('div');
+        row.className = 'scene';
+        const text = document.createElement('span');
+        const label = document.createElement('em');
+        text.textContent = `${index + 1}. ${scene.title ? `${scene.title} — ` : ''}${scene.text}`;
+        label.textContent = `مشهد ${index + 1}`;
+        row.append(text, label);
+        box.append(row);
+      });
+      msg(`أنشأ الذكاء الاصطناعي ${result.scenes.length} مشهد. أُرسل النص فقط، وليس الفيديو.`);
+    } catch (error) {
+      msg(`تعذّر إنشاء المشاهد: ${error.message}`, true);
+    } finally {
+      $('plan').disabled = false;
+    }
+  });
+
+  window.addEventListener('beforeunload', () => {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  });
+})();
+</script>
+</body>
+</html>
