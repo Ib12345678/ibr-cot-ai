@@ -2,14 +2,14 @@ import os
 from flask import Flask, request, jsonify, send_from_directory
 from werkzeug.utils import secure_filename
 
-app = Flask(__name__, static_folder="static")
+app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 500 * 1024 * 1024
 UPLOAD_DIR = os.path.join(os.getcwd(), "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 @app.get("/")
 def home():
-    return send_from_directory("static", "index.html")
+    return send_from_directory(".", "index.html")
 
 @app.get("/health")
 def health():
@@ -17,16 +17,14 @@ def health():
 
 @app.post("/upload")
 def upload():
-    f = request.files.get("video")
-    if not f or not f.filename:
+    video = request.files.get("video")
+    if not video or not video.filename:
         return jsonify({"error": "لم يتم اختيار فيديو"}), 400
-    name = secure_filename(f.filename)
-    path = os.path.join(UPLOAD_DIR, name)
-    f.save(path)
+    filename = secure_filename(video.filename)
+    video.save(os.path.join(UPLOAD_DIR, filename))
     return jsonify({
-        "message": "تم رفع الفيديو إلى السيرفر بنجاح",
-        "filename": name,
-        "next_step": "محرك تحليل الكلام والمونتاج بالذكاء الاصطناعي غير موصول في هذه النسخة."
+        "message": "تم رفع الفيديو بنجاح",
+        "next_step": "تحليل الكلام والمونتاج التلقائي بالذكاء الاصطناعي غير مفعّلين في هذه النسخة."
     })
 
 if __name__ == "__main__":
